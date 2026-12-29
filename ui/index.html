@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Banana Quest • הרפתקת פייתון</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="sprites.js" defer></script>
+<script src="game.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap head" dir="ltr">
+    <div class="brand"><canvas id="mascot" width="44" height="42"></canvas><span>Banana<span>Quest</span></span></div>
+    <nav dir="ltr" id="levels" aria-label="בחירת שלב"></nav>
+    <div class="headTools">
+      <button id="guide" class="quiet" title="מדריך המשחק" dir="rtl"><i data-icon="book"></i><span>מדריך</span></button>
+      <button class="icon" id="sound" aria-label="צלילי משחק" title="צלילי משחק"><i data-icon="muted"></i></button>
+      <div class="separator"></div>
+      <button id="scores" title="ההתקדמות שלי" class="quiet"><i data-icon="trophy"></i><b id="count">0</b><span>/ 10</span></button>
+    </div>
+  </div>
+</header>
+<main class="wrap desk" dir="ltr">
+  <div class="workspace">
+    <section class="card game" dir="rtl" aria-label="מפת המשחק">
+      <div class="mission">
+        <div class="titleRow">
+          <div class="tag" id="stage"></div>
+          <h1 id="title"></h1>
+          <span id="difficulty"></span>
+          <span class="spacer"></span>
+          <button class="minor" id="rules" hidden><i data-icon="map"></i>חוקים</button>
+          <button class="hint" id="hint"><i data-icon="bulb"></i>רמז<span id="nhint"></span></button>
+        </div>
+        <div id="task"></div>
+      </div>
+      <div id="scene" dir="ltr">
+        <canvas id="map" aria-label="קוקו על שביל האבנים" role="img"></canvas>
+        <div class="overlay">
+          <div class="hud"><canvas id="fruit" width="32" height="32"></canvas><b id="got">0</b><span id="total"></span></div>
+          <div class="hud"><i data-icon="foot"></i><b id="walked">0</b><span id="stepsLabel">צעדים</span></div>
+          <div class="hud" id="battery" hidden><i data-icon="bolt"></i><b id="energy">0</b><span id="capacity"></span></div>
+          <button class="hud expand" id="bigMap" title="הגדלת מפה" aria-label="הגדלת מפה"><i data-icon="expand"></i></button>
+        </div>
+        <div id="variants" dir="rtl" hidden></div>
+        <div id="where" hidden dir="rtl"></div>
+        <div id="mapFlash" dir="rtl"></div>
+      </div>
+      <div class="transport" dir="ltr">
+        <button id="run" class="primary" title="הרצה • Ctrl + Enter"><i data-icon="play"></i>הרצה</button>
+        <button id="step" class="secondary" title="פעולה אחת • F10"><i data-icon="step"></i>צעד</button>
+        <button id="reset" class="icon minor" title="החזרה להתחלה בלי למחוק את הקוד" aria-label="החזרה להתחלה"><i data-icon="reset"></i></button>
+        <button id="skip" class="icon minor" title="דילוג לסוף ההרצה" aria-label="דילוג לסוף ההרצה" hidden><i data-icon="skip"></i></button>
+        <span class="spacer"></span>
+        <label for="speed" title="מהירות האנימציה"><i data-icon="gauge"></i></label>
+        <input type="range" min="0" max="4" value="1" id="speed" aria-label="מהירות">
+        <span id="multiplier">1×</span>
+      </div>
+    </section>
+    <section class="card tools" dir="rtl" aria-label="ארגז פקודות">
+      <div class="toolTitle">
+        <h2><i data-icon="box"></i>פקודות</h2>
+        <div id="tabs"></div>
+      </div>
+      <div id="commands"></div>
+    </section>
+  </div>
+  <section class="card codePanel" aria-label="עורך קוד פייתון">
+    <div class="toolbar">
+      <span class="fileTab"><svg viewBox="0 0 32 32" width="21" height="21" aria-hidden="true"><path fill="#61b7f9" d="M16 1C8 1 9 4 9 8h8v1H6c-6 0-7 14 0 14h2v-4q0-4 5-4h7q4 0 4-4V5q0-4-8-4Z"/><circle cx="13" cy="5" r="1.6" fill="#11192a"/><g transform="rotate(180 16 16)"><path fill="#ffdc62" d="M16 1C8 1 9 4 9 8h8v1H6c-6 0-7 14 0 14h2v-4q0-4 5-4h7q4 0 4-4V5q0-4-8-4Z"/><circle cx="13" cy="5" r="1.6" fill="#11192a"/></g></svg><span id="file">level_01.py</span></span>
+      <span class="spacer"></span>
+      <span id="saveStatus" dir="rtl"></span>
+      <button class="icon" id="undo" title="ביטול עריכה" aria-label="ביטול עריכה"><i data-icon="undo"></i></button>
+      <button class="icon" id="redo" title="ביצוע חוזר" aria-label="ביצוע חוזר"><i data-icon="redo"></i></button>
+      <span class="separator"></span>
+      <button class="icon" id="bigCode" title="עורך מורחב" aria-label="עורך מורחב"><i data-icon="expand"></i></button>
+      <button class="icon" id="options" title="אפשרויות קוד" aria-label="אפשרויות קוד"><i data-icon="menu"></i></button>
+    </div>
+    <div class="codeBox">
+      <div id="marker"></div>
+      <div class="gutter" aria-hidden="true"><div id="lines"></div></div>
+      <div id="viewport"><pre dir="ltr" id="paint" aria-hidden="true"></pre></div>
+      <textarea spellcheck="false" wrap="off" id="editor" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="קוד פייתון" dir="ltr" maxlength="50000"></textarea>
+    </div>
+    <div class="statusBar">
+      <span class="dot"></span><b id="version">Python 3</b><span class="spacer"></span>
+      <span id="cursor"></span><span class="separator"></span><span dir="rtl">הזחה 4</span>
+    </div>
+    <div class="console" dir="rtl">
+      <div class="consoleTop">
+        <h2><i data-icon="terminal"></i>פלט</h2>
+        <span id="runState"></span><span class="spacer"></span>
+        <button id="clearLog" class="icon" title="ניקוי הפלט" aria-label="ניקוי הפלט"><i data-icon="trash"></i></button>
+        <button id="largeLog" class="icon" title="שינוי גודל הפלט" aria-label="שינוי גודל הפלט"><i data-icon="up"></i></button>
+      </div>
+      <div id="output" tabindex="0"><pre id="prints" dir="ltr"></pre><div id="message" role="status"></div></div>
+    </div>
+  </section>
+</main>
+<div id="footline" class="wrap">
+  <div><i data-icon="pointer"></i>לחיצה על פקודה מוסיפה אותה לעורך</div>
+  <div dir="ltr"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> הרצה <em></em> <kbd>F10</kbd> צעד</div>
+</div>
+<dialog id="dialog" dir="rtl">
+  <div class="dlgTop"><h2 id="dlgTitle"></h2><button class="icon" id="close" title="סגירה" aria-label="סגירה"><i data-icon="close"></i></button></div>
+  <div id="dlgContent"></div>
+</dialog>
+<div id="toast" role="status"></div>
+<input id="upload" type="file" accept=".py,.txt" hidden>
+<noscript>יש להפעיל JavaScript בדפדפן כדי לשחק.</noscript>
+</body>
+</html>
